@@ -1,0 +1,14 @@
+name: build-win
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: 648034b5bea77f173c861444fcc9710f7b1a648a }
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release -p labwired-cli
+      - uses: actions/upload-artifact@v4
+        with:
+          name: labwired-win
+          path: target/release/labwired.exe
