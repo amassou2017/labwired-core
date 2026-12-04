@@ -381,20 +381,26 @@ impl Uart {
 
     /// After a config register write: publish the new format and reset a
     /// disabled UART. Request levels are derived from the live registers.
-    pub(crate) fn timed_config_written(&mut self) {
-        self.timed_publish();
-        let now = self.timed_now();
-        let enabled = self.timed_enabled();
-        if let Some(t) = &self.timed {
-            let mut r = t.regs.lock().unwrap_or_else(|e| e.into_inner());
-            if !enabled {
-                if r.tx_active && now < r.shift_busy_until {
-                    t.port.abort_tx(now);
-                }
-                *r = TimedRegs::default();
+   pub(crate) fn timed_config_written(&mut self) {
+    self.timed_publish();
+    let now = self.timed_now();
+    let enabled = self.timed_enabled();
+    let (cr1, cr3) = (self.cr1, self.cr3);
+    if let Some(t) = &self.timed {
+        let mut r = t.regs.lock().unwrap_or_else(|e| e.into_inner());
+        if !enabled {
+            if r.tx_active && now < r.shift_busy_until {
+                t.port.abort_tx(now);
             }
+            *r = TimedRegs::default();
+        } else {
+            // A CR1/CR3 write can lower the interrupt level (clearing
+            // TXEIE, TCIE, RXNEIE). Refresh the edge detector as the
+            // DR/SR accesses do.
+            r.irq_prev &= r.level(cr1, cr3);
         }
     }
+}
 
     fn modern_timed(&self) -> bool {
         matches!(self.layout, super::UartRegisterLayout::Stm32V2)
