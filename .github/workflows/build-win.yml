@@ -5,7 +5,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-        with: { ref: 648034b5bea77f173c861444fcc9710f7b1a648a }
+        with: { ref:${{ github.ref }} }
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo build --release -p labwired-cli
       - uses: actions/upload-artifact@v4
