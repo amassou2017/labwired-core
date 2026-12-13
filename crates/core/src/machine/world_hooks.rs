@@ -250,7 +250,7 @@ impl<C: Cpu> Machine<C> {
             || !self.scheduler_bootstrapped
             || self.logic_capture.poll_active()
             || self.cpu_secondary.is_some()
-            || self.bus.requires_cycle_accurate()
+            || (self.bus.requires_cycle_accurate() && self.bus.idle_skip_requires_cycle_accurate())
             || self.bus.supply.is_routed()
             || self.bus.reset_input.is_routed()
             || self.bus.idle_poll_bus_tick_active()
